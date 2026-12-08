@@ -18,6 +18,7 @@
   --link-color: #5A0FD6;
   --link-color-hover: #3F0699;
   --on-purple: #FFFFFF;
+  --logo-shadow: #FFFFFF;
 
   --danger: #C8203A;
   --danger-hover: #A8172F;
@@ -50,6 +51,7 @@
     --purple-hover: #8F4DFF;
     --link-color: #C2A2FF;
     --link-color-hover: #DCC8FF;
+    --logo-shadow: var(--purple);
 
     --danger: #D7344D;
     --danger-hover: #E5506A;
@@ -148,6 +150,24 @@ nav {
 
 .site-name:hover img {
   transform: translateY(-3px) rotate(-8deg);
+}
+
+.site-name .logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  transition: filter var(--snap);
+}
+
+/* A hard offset shadow traced around the letters: white on yellow, purple on dark. */
+.site-name:hover .logo {
+  filter: drop-shadow(2px 2px 0 var(--logo-shadow));
+}
+
+@media (max-width: 540px) {
+  .site-name .logo {
+    width: 120px;
+  }
 }
 
 footer {

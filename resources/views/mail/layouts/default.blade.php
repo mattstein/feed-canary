@@ -204,6 +204,15 @@
         color: #E9E4D4 !important;
       }
 
+      .logo-light {
+        display: none !important;
+      }
+
+      .logo-dark {
+        display: block !important;
+        max-height: none !important;
+      }
+
       .email-footer p {
         color: #A9A392 !important;
       }
@@ -241,6 +250,15 @@
       color: #E9E4D4 !important;
     }
 
+    [data-ogsc] .logo-light {
+      display: none !important;
+    }
+
+    [data-ogsc] .logo-dark {
+      display: block !important;
+      max-height: none !important;
+    }
+
     [data-ogsc] a {
       color: #C2A2FF !important;
     }
@@ -262,9 +280,12 @@
     <td align="center">
       <table class="email-content" width="100%" cellpadding="0" cellspacing="0" role="presentation">
         <tr>
-          <td class="email-masthead">
+          <td class="email-masthead" align="center">
             <a href="{{ url('/') }}" class="f-fallback email-masthead_name">
-              {{ config('app.name') }}
+              <img class="logo-light" src="{{ url('img/logo.png') }}" width="120" height="52" alt="{{ config('app.name') }}" style="display: block; margin: 0 auto; border: 0;" />
+              <!--[if !mso]><!-->
+              <img class="logo-dark" src="{{ url('img/logo-dark.png') }}" width="120" height="52" alt="{{ config('app.name') }}" style="display: none; max-height: 0; overflow: hidden; margin: 0 auto; border: 0;" />
+              <!--<![endif]-->
             </a>
           </td>
         </tr>

@@ -22,7 +22,8 @@
   <nav>
     <a href="{{ url('/') }}" class="site-name">
       <x-canary mood="hello" width="44" />
-      {{ config('app.name') }}
+      @include('parts.logo')
+      <span class="sr-only">{{ config('app.name') }}</span>
     </a>
   </nav>
 </header>
