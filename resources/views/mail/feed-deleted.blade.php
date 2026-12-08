@@ -1,7 +1,9 @@
 @extends('mail.layouts.default')
 
+@section('preheader', 'Your feed monitor has been removed.')
+
 @section('content')
-  <p>Your check for <strong>{{ $feed->url }}</strong> has been manually removed.</p>
+  <p>Your check for <span class="feed-url">{{ $feed->url }}</span> has been manually removed.</p>
 
   <p><strong>Reason:</strong> {{ $reason }}</p>
 

@@ -1,6 +1,12 @@
 <div class="container">
   <h1>Updates</h1>
 
+  <h2 id="2026-12-07">2026-12-07</h2>
+  <ul>
+    <li>Gave the site and emails a design pass with bolder lines and friendlier form fields.</li>
+    <li>Made recent check history readable by screen readers, with shapes as well as colors.</li>
+  </ul>
+
   <h2 id="2026-11-23">2026-11-23</h2>
   <ul>
     <li>Started checking against a local instance of W3C’s feed validator to improve reliability and be a better internet citizen in general.</li>

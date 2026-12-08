@@ -1,7 +1,19 @@
 @extends('mail.layouts.default')
 
-@section('content')
-  <p>Uh oh, your feed at {{ $feed->url }} seems broken.</p>
+@section('preheader', 'Your feed seems broken. Here’s where to look.')
+@section('headline', 'Uh oh.')
 
-  <p>You can delete these notifications here if you don’t want them anymore: <a href="{{ $feed->manageUrl() }}">{{ $feed->manageUrl() }}</a></p>
+@section('content')
+  <p>Your feed at <span class="feed-url">{{ $feed->url }}</span> seems broken.</p>
+
+  <p>We’ll keep checking, and you’ll hear from us as soon as it’s back.</p>
+
+  @include('mail.parts.button', [
+    'label' => 'See What’s Wrong',
+    'url' => $feed->manageUrl(),
+  ])
+@endsection
+
+@section('footer')
+  @include('mail.parts.manage-footer')
 @endsection

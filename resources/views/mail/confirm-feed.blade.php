@@ -1,7 +1,9 @@
 @extends('mail.layouts.default')
 
+@section('preheader', 'One click and we’ll start keeping an eye on your feed.')
+
 @section('content')
-  <p>Click to confirm your feed and start monitoring:</p>
+  <p>Click to confirm your feed at <span class="feed-url">{{ $feed->url }}</span> and start monitoring:</p>
 
   @include('mail.parts.button', [
     'label' => 'Confirm Feed',

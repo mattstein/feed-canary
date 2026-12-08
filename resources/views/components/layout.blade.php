@@ -21,6 +21,7 @@
 <header class="container">
   <nav>
     <a href="{{ url('/') }}" class="site-name">
+      <x-canary mood="hello" width="44" />
       {{ config('app.name') }}
     </a>
   </nav>

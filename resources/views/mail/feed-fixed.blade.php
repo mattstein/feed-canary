@@ -1,7 +1,13 @@
 @extends('mail.layouts.default')
 
-@section('content')
-  <p>Your feed at {{ $feed->url }} is fixed!</p>
+@section('preheader', 'Your feed is healthy again.')
 
-  <p>You can delete these notifications here if you don’t want them anymore: <a href="{{ $feed->manageUrl() }}">{{ $feed->manageUrl() }}</a></p>
+@section('content')
+  <p>Your feed at <span class="feed-url">{{ $feed->url }}</span> is fixed!</p>
+
+  <p>Nothing else to do. We’ll keep listening.</p>
+@endsection
+
+@section('footer')
+  @include('mail.parts.manage-footer')
 @endsection

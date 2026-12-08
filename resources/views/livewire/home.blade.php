@@ -1,38 +1,62 @@
 <div class="container">
 
   @if (session('message'))
-    <div class="form-message">
-      {{ session('message') }}
-    </div>
+    <p class="copy-panel form-message" role="status">{{ session('message') }}</p>
   @endif
 
-  <div class="intro">
-    <p>Feed Canary watches your RSS feed and emails you if it’s missing or invalid.</p>
-  </div>
+  <p class="copy-panel intro">Feed Canary watches your RSS feed and emails you if it’s missing or invalid.</p>
 
   @if (! empty($feedErrors))
-    <div class="form-error">
+    <div class="form-error" role="alert">
       {{ $feedErrors[0] ?? '' }}
     </div>
   @endif
 
   <form method="post" wire:submit="create">
-    <label for="url">Feed URL <small>for a valid RSS feed</small></label>
-    <input type="url" id="url" wire:model="url" required>
-    <div class="form-error">@error('url') {{ $message }} @enderror</div>
+    <div class="field">
+      <label for="url">Feed URL</label>
+      <span class="hint" id="url-hint">A valid RSS or JSON feed.</span>
+      <input
+        type="url"
+        id="url"
+        wire:model="url"
+        required
+        placeholder="https://example.com/feed"
+        autocomplete="url"
+        autocapitalize="off"
+        spellcheck="false"
+        @error('url') aria-invalid="true" aria-describedby="url-hint url-error" @else aria-describedby="url-hint" @enderror
+      >
+      @error('url')
+        <p class="field-error" id="url-error">{{ $message }}</p>
+      @enderror
+    </div>
 
-    <label for="email">Email Address <small>to confirm and activate (not SPAM)</small></label>
-    <input type="email" id="email" wire:model="email" required>
-    <div class="form-error">@error('email') {{ $message }} @enderror</div>
+    <div class="field">
+      <label for="email">Email Address</label>
+      <span class="hint" id="email-hint">To confirm and activate. No newsletters, no spam.</span>
+      <input
+        type="email"
+        id="email"
+        wire:model="email"
+        required
+        placeholder="you@example.com"
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck="false"
+        @error('email') aria-invalid="true" aria-describedby="email-hint email-error" @else aria-describedby="email-hint" @enderror
+      >
+      @error('email')
+        <p class="field-error" id="email-error">{{ $message }}</p>
+      @enderror
+    </div>
 
-    <button wire:loading.attr="disabled">
-      <span wire:loading>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="waiting-icon">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM18.75 12a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-        </svg>
-        <span class="sr-only">Checking...</span>
+    <button wire:loading.attr="disabled" wire:target="create">
+      <span wire:loading wire:target="create">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sr-only">Checking your feed…</span>
       </span>
-      <span wire:loading.remove>+ Confirm Feed</span>
+      <span wire:loading.remove wire:target="create">+ Confirm Feed</span>
     </button>
   </form>
 

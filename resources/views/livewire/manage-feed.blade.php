@@ -1,13 +1,14 @@
 @section('robots', 'noindex')
 <div class="container">
-  <h1 class="feed-url" wire:poll.10s="refreshCheckAvailability">
+  <h1 class="feed-url panel" wire:poll.10s="refreshCheckAvailability">
     <a href="{{ $feed->url }}">
       {{ $feed->url }}
     </a>
     <button
       wire:click.prevent="check"
       wire:loading.attr="disabled"
-      wire:loading.class.add="opacity-50"
+      wire:loading.class="is-checking"
+      wire:target="check"
       x-bind:disabled="$wire.canCheck == false"
       x-bind:title="$wire.canCheck ? '' : 'You can only re-check once every thirty seconds.'"
     >
@@ -18,7 +19,7 @@
     </button>
   </h1>
 
-  <div>
+  <div class="status-report" aria-live="polite">
     @if (! $feed->confirmed)
       <p>Check your email for a link to activate this monitor, or push the big button to delete it.</p>
     @endif
@@ -28,7 +29,9 @@
       <blockquote>{{ $feed->latestConnectionFailure()->message }}</blockquote>
       <p>This doesn’t affect the check status, but if we can’t connect again within {{ config('app.connection_failure_threshold') / 60 / 60 }} hours it’ll be considered a failure and you’ll receive a notification.</p>
     @else
-      @if ($feed->confirmed && $feed->latestCheck() && $feed->latestCheck()->is_valid === null)
+      @if ($feed->confirmed && ! $feed->latestCheck())
+        <p wire:loading.remove wire:target="check">Hang tight, the first check is on its way.</p>
+      @elseif ($feed->confirmed && $feed->latestCheck()->is_valid === null)
         <div wire:loading.remove wire:target="check">
           <p>🤷 Couldn’t verify this feed on the latest check because the validation services weren’t available. Nothing has changed with your monitor’s status, and we’ll try again shortly.</p>
         </div>
@@ -44,85 +47,44 @@
       @endif
     @endif
 
-    <p wire:loading wire:target="check"><i>Checking...</i></p>
+    <p wire:loading wire:target="check"><i>Checking…</i></p>
   </div>
 
-  <hr/>
-
-  <div>
+  <div class="check-log">
     @if ($feed->latestCheck())
       <p>Last checked <relative-time update="1"><time datetime="{{ $feed->latestCheck()->updated_at->format(DATE_ATOM) }}">{{ $feed->latestCheck()->updated_at }}</time></relative-time>.</p>
     @endif
 
     @if (count($recentHistory) > 0)
-      <style>
-        @keyframes pulse {
-          0%, 100% {
-            opacity: 1;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.7;
-            transform: scale(1.1);
-          }
-        }
-        .check-pulse {
-          animation: pulse 2s ease-in-out infinite;
-        }
-      </style>
-      <div style="display: flex; gap: 8px; align-items: center; margin-top: 12px;">
-        <span style="font-size: 14px;">Recent checks:</span>
-        <div style="display: flex; gap: 6px;">
+      <div class="history">
+        <span id="history-label">Recent checks:</span>
+        <ol aria-labelledby="history-label">
           @foreach (array_reverse($recentHistory) as $index => $item)
             @php
-              // Determine color based on check status
-              if ($item['type'] === 'connection_failure' && !$item['exceeded_threshold']) {
-                // Temporary connection failure (within threshold)
-                $color = '#f59e0b'; // orange
-                $status = 'Connection issue (temporary)';
+              if ($item['type'] === 'connection_failure' && ! $item['exceeded_threshold']) {
+                  $tick = 'warn';
+                  $status = 'Connection issue (temporary)';
               } elseif ($item['is_valid'] === null) {
-                // No validator produced a verdict
-                $color = '#9ca3af'; // gray
-                $status = 'Couldn’t verify (validator unavailable)';
-              } elseif ($item['status'] === 0 || !$item['is_valid']) {
-                // Failed check (connection failure exceeded threshold or invalid feed)
-                $color = '#ef4444'; // red
-                $status = $item['status'] === 0 ? 'Connection failed' : 'Invalid feed';
+                  $tick = 'unknown';
+                  $status = 'Couldn’t verify (validator unavailable)';
+              } elseif ($item['status'] === 0 || ! $item['is_valid']) {
+                  $tick = 'fail';
+                  $status = $item['status'] === 0 ? 'Connection failed' : 'Invalid feed';
               } else {
-                // Healthy check
-                $color = '#10b981'; // green
-                $status = 'Healthy';
+                  $tick = 'ok';
+                  $status = 'Healthy';
               }
 
-              // Format relative time
               $timestamp = \Carbon\Carbon::parse($item['timestamp']);
-              $now = now();
-              $diffInMinutes = $timestamp->diffInMinutes($now);
-              $diffInHours = $timestamp->diffInHours($now);
-              $diffInDays = $timestamp->diffInDays($now);
-
-              if ($diffInMinutes < 60) {
-                $relativeTime = (int) $diffInMinutes . ' minute' . ((int) $diffInMinutes !== 1 ? 's' : '') . ' ago';
-              } elseif ($diffInHours < 24) {
-                $relativeTime = (int) $diffInHours . ' hour' . ((int) $diffInHours !== 1 ? 's' : '') . ' ago';
-              } else {
-                $relativeTime = (int) $diffInDays . ' day' . ((int) $diffInDays !== 1 ? 's' : '') . ' ago';
-              }
-
-              // Format actual time with timezone
-              $actualTime = $timestamp->format('g:i a T');
-              $title = $status . ': ' . $relativeTime . ' (' . $actualTime . ')';
-
-              // Most recent item (last in reversed array) gets the pulse animation
-              $pulseClass = ($index === count($recentHistory) - 1) ? 'check-pulse' : '';
+              $title = $status.': '.$timestamp->diffForHumans().' ('.$timestamp->format('g:i a T').')';
+              $isLatest = $index === count($recentHistory) - 1;
             @endphp
-            <div
-              class="{{ $pulseClass }}"
-              style="width: 16px; height: 16px; border-radius: 50%; background-color: {{ $color }}; flex-shrink: 0; cursor: help;"
-              title="{{ $title }}"
-            ></div>
+            <li>
+              <span class="tick tick--{{ $tick }}{{ $isLatest ? ' tick--latest' : '' }}" title="{{ $title }}"></span>
+              <span class="sr-only">{{ $title }}</span>
+            </li>
           @endforeach
-        </div>
+        </ol>
       </div>
     @endif
   </div>
