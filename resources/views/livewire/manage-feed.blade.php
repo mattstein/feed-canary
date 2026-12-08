@@ -1,6 +1,6 @@
 @section('robots', 'noindex')
 <div class="container">
-  <h1 class="feed-url panel" wire:poll.10s="refreshCheckAvailability">
+  <h1 class="feed-url panel" wire:poll.10s>
     <a href="{{ $feed->url }}">
       {{ $feed->url }}
     </a>
@@ -29,19 +29,19 @@
       <blockquote>{{ $feed->latestConnectionFailure()->message }}</blockquote>
       <p>This doesn’t affect the check status, but if we can’t connect again within {{ config('app.connection_failure_threshold') / 60 / 60 }} hours it’ll be considered a failure and you’ll receive a notification.</p>
     @else
-      @if ($feed->confirmed && ! $feed->latestCheck())
+      @if ($feed->confirmed && ! $latestCheck)
         <p wire:loading.remove wire:target="check">Hang tight, the first check is on its way.</p>
-      @elseif ($feed->confirmed && $feed->latestCheck()->is_valid === null)
+      @elseif ($feed->confirmed && $latestCheck->is_valid === null)
         <div wire:loading.remove wire:target="check">
           <p>🤷 Couldn’t verify this feed on the latest check because the validation services weren’t available. Nothing has changed with your monitor’s status, and we’ll try again shortly.</p>
         </div>
       @elseif ($feed->confirmed && $feed->status === 'healthy')
         <p wire:loading.remove wire:target="check">✅ Looks great!
-          @if ($feed->latestCheck() && $feed->latestCheck()->is_valid) <code>{{ $feed->latestCheck()->status }}</code> response with valid markup.@endif
+          @if ($latestCheck && $latestCheck->is_valid) <code>{{ $latestCheck->status }}</code> response with valid markup.@endif
         </p>
       @elseif ($feed->confirmed && $feed->status === 'failing')
         <div wire:loading.remove wire:target="check">
-          <p>⛔️ Broken feed! Status code was <code>{{ $feed->latestCheck()->status }}</code>{{ $feed->latestCheck()->is_valid ? '.' : ' and it’s invalid.' }}</p>
+          <p>⛔️ Broken feed! Status code was <code>{{ $latestCheck->status }}</code>{{ $latestCheck->is_valid ? '.' : ' and it’s invalid.' }}</p>
           <p><a href="{{ $feed->validatorUrl() }}" target="_blank">Troubleshoot →</a></p>
         </div>
       @endif
@@ -51,8 +51,8 @@
   </div>
 
   <div class="check-log">
-    @if ($feed->latestCheck())
-      <p>Last checked <relative-time update="1"><time datetime="{{ $feed->latestCheck()->updated_at->format(DATE_ATOM) }}">{{ $feed->latestCheck()->updated_at }}</time></relative-time>.</p>
+    @if ($latestCheck)
+      <p>Last checked <relative-time update="1"><time datetime="{{ $latestCheck->updated_at->format(DATE_ATOM) }}">{{ $latestCheck->updated_at }}</time></relative-time>.</p>
     @endif
 
     @if (count($recentHistory) > 0)

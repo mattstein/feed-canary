@@ -17,19 +17,18 @@ class ManageFeed extends Component
 
     public function refreshCheckAvailability(): void
     {
-        if (! $this->feed->confirmed) {
+        $this->updateCheckAvailability($this->feed->latestCheck());
+    }
+
+    private function updateCheckAvailability(?Check $latestCheck): void
+    {
+        if (! $this->feed->confirmed || ! $latestCheck) {
             $this->canCheck = false;
 
             return;
         }
 
-        if (! $this->feed->latestCheck()) {
-            $this->canCheck = false;
-
-            return;
-        }
-
-        $this->canCheck = $this->feed->latestCheck()
+        $this->canCheck = $latestCheck
             ->updated_at
             ->diffInSeconds(now()) > 30;
     }
@@ -40,8 +39,8 @@ class ManageFeed extends Component
             return;
         }
 
+        // render() runs next and works out canCheck from the new check.
         $this->feed->check();
-        $this->refreshCheckAvailability();
     }
 
     public function delete()
@@ -77,6 +76,8 @@ class ManageFeed extends Component
             ->latest()
             ->limit(15)
             ->get()
+            // exceedsThreshold() reads the failure's feed: hand it the one already loaded instead of a query each.
+            ->each(fn (ConnectionFailure $failure) => $failure->setRelation('feed', $this->feed))
             ->map(fn (ConnectionFailure $failure) => [
                 'type' => 'connection_failure',
                 'timestamp' => $failure->created_at,
@@ -114,9 +115,12 @@ class ManageFeed extends Component
     #[Title('Manage Feed')]
     public function render()
     {
-        $this->refreshCheckAvailability();
+        // Looked up once per render: the view needs it in several places, and the page re-renders every 10 seconds.
+        $latestCheck = $this->feed->latestCheck();
+        $this->updateCheckAvailability($latestCheck);
 
         return view('livewire.manage-feed', [
+            'latestCheck' => $latestCheck,
             'recentHistory' => $this->getRecentCheckHistory(),
         ]);
     }
