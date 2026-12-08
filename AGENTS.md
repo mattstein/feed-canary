@@ -23,6 +23,7 @@ composer check
 
 - Tests run against sqlite `:memory:` with sync queue and array cache/mail — a green suite says nothing about Horizon or Redis behaviour.
 - Feed parsing is the product. `laminas-feed` edge cases are worth a regression test.
+- Production’s web container runs Laravel Octane in FrankenPHP worker mode (`.docker/octane/Dockerfile`), started with serversideup’s Caddyfile so the image’s headers and `/healthcheck` still apply. The app stays booted between requests: per-request state belongs in `scoped()` bindings or `Context`, never in a static property or a `singleton()`. DDEV and the test suite still run classic PHP, so a leak won’t show up there.
 
 ## Local commands
 

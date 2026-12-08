@@ -17,3 +17,7 @@ yarn-error.log
 /.idea
 /.vscode
 .DS_Store
+
+# Octane writes these; the image builds its own worker script (.docker/octane/Dockerfile).
+/public/frankenphp-worker.php
+/frankenphp
